@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloudwharf Roasters — Harbor Artisan Tycoon</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Unified Strip: Money, Day/Month/Demand, and Stock -->
+    <header id="top-hud-strip">
+      <div class="brand-chip">
+        <span class="brand-crest">⚓</span>
+        <div>
+          <div class="brand-name">CLOUDWHARF</div>
+          <div class="brand-sub">Harbor Plaza Tycoon</div>
+        </div>
+      </div>
+
+      <div class="hud-metric cash-metric" id="hud-cash-box">
+        <span class="hud-label">TREASURY</span>
+        <span class="hud-value gold" id="hud-money">$1,250</span>
+        <span class="hud-delta" id="hud-net-rate">+$0/day</span>
+      </div>
+
+      <div class="hud-metric time-metric">
+        <span class="hud-label">CALENDAR &amp; DEMAND</span>
+        <span class="hud-value" id="hud-day">Day 1 / 10 · Month 1</span>
+        <span class="hud-badge" id="hud-weather">☀ Sunny Ferry Rush (+25% Demand)</span>
+      </div>
+
+      <div class="hud-metric stock-metric">
+        <span class="hud-label">WAREHOUSE STOCK</span>
+        <div class="stock-pills">
+          <span class="pill bean-pill">☕ Beans <b id="stock-beans">45</b></span>
+          <span class="pill leaf-pill">🍵 Matcha <b id="stock-matcha">30</b></span>
+          <span class="pill flour-pill">🥐 Flour <b id="stock-flour">35</b></span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-restock" class="hud-btn accent-btn" title="Restock all raw goods [R]">📦 Restock +30 ($120)</button>
+        <button id="btn-speed" class="hud-btn" title="Toggle speed [Space]">▶ 1x</button>
+        <button id="btn-staff-view" class="hud-btn" title="Customer &amp; Staff View [C]">👥 Crew &amp; Guests</button>
+        <button id="btn-profit-view" class="hud-btn" title="Monthly Profit Report [P]">📊 Profit Sheet</button>
+        <button id="btn-sound" class="hud-btn" title="Toggle WebAudio [M]">🔊 Sound</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Harbor Plot Canvas + Side Inspector & Live Ledger -->
+    <main id="workspace">
+      <section id="viewport-stage">
+        <canvas id="harbor-canvas" width="900" height="545"></canvas>
+
+        <!-- Avoidable Bad-Month Early Warning Banner -->
+        <div id="hazard-banner" class="hazard-banner">
+          <span class="hazard-icon">⚠</span>
+          <span id="hazard-text">FORECAST: Monsoon Humidity hits Day 8! Build a Solar Climate Vault ($290) to avoid -$340 spoiled stock.</span>
+        </div>
+
+        <!-- Bottom Build, Price & Upgrade Bar -->
+        <div id="build-slot-dock">
+          <div class="dock-section build-cards" id="building-palette"></div>
+          <div class="dock-section price-controls">
+            <div class="dock-title">RETAIL PRICING &amp; SELECTED SLOT <span id="selected-slot-label">(Click a Plot [1-8])</span></div>
+            <div class="price-row">
+              <label>Menu Tier:</label>
+              <button class="tier-btn" data-price="fair" id="price-fair">$5 Value (+30% Vol)</button>
+              <button class="tier-btn active" data-price="artisan" id="price-artisan">$8 Artisan (Balanced)</button>
+              <button class="tier-btn" data-price="reserve" id="price-reserve">$12 Reserve (High Margin)</button>
+            </div>
+            <div class="slot-action-row" id="slot-inspector-bar">
+              <span id="slot-detail-text">Select any waterfront slot on the pier to build or upgrade.</span>
+              <div class="slot-btns">
+                <button id="btn-upgrade-slot" class="mini-btn gold-btn" disabled>⬆ Upgrade [U]</button>
+                <button id="btn-demolish-slot" class="mini-btn danger-btn" disabled>✕ Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Customer/Staff View + Real-Time Updating Ledger -->
+      <aside id="right-sidebar">
+        <div class="panel-card" id="crew-guest-card">
+          <div class="panel-header">
+            <span>👥 CUSTOMERS &amp; STAFF</span>
+            <button id="btn-hire-staff" class="tiny-btn">+ Hire Crew ($110)</button>
+          </div>
+          <div class="satisfaction-strip">
+            <div>Plaza Mood: <b id="guest-mood">92% Thrilled</b></div>
+            <div>Active Guests: <b id="guest-count">0</b> · Staff: <b id="staff-count">2</b></div>
+          </div>
+          <div id="staff-list" class="compact-list"></div>
+          <div id="customer-thought-list" class="thought-list"></div>
+        </div>
+
+        <div class="panel-card ledger-card">
+          <div class="panel-header">
+            <span>📒 LIVE HARBOR LEDGER</span>
+            <span id="month-net-badge" class="pos-badge">+$0 M1</span>
+          </div>
+          <div class="ledger-summary-grid">
+            <div><span>Sales</span><b class="pos" id="sum-rev">$0</b></div>
+            <div><span>Stock/Build</span><b class="neg" id="sum-cost">$0</b></div>
+            <div><span>Wages</span><b class="neg" id="sum-wages">$0</b></div>
+            <div><span>Net P&amp;L</span><b id="sum-net">$0</b></div>
+          </div>
+          <div id="live-ledger-feed" class="ledger-feed"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Overlay 1: Original Title Screen -->
+    <div id="title-screen-overlay" class="modal-backdrop">
+      <div class="title-card">
+        <div class="title-emblem">⚓☕</div>
+        <div class="title-kicker">ORIGINAL WATERFRONT COMMERCE SIMULATION</div>
+        <h1>CLOUDWHARF ROASTERS</h1>
+        <p class="title-tagline">Turn a sleepy wooden pier into a thriving artisan roastery plaza. Balance raw stock, weather shifts, retail margins, crew wages, and monsoon hazards across compounding months.</p>
+        <div class="title-features">
+          <div class="feat-box"><b>8 Waterfront Plots</b><span>5 Distinct Building Silhouettes &amp; Adjacency Synergies</span></div>
+          <div class="feat-box"><b>Shifting Demand</b><span>Weather, Pricing Elasticity &amp; Live Guest Queues</span></div>
+          <div class="feat-box"><b>Avoidable Bad Months</b><span>Forecast Squalls &amp; Build Vaults Before Stock Spoils</span></div>
+        </div>
+        <div class="controls-hint">Controls: <b>Mouse Click</b> Plots &amp; Buttons · <b>[1–5]</b> Select Building · <b>[U]</b> Upgrade · <b>[R]</b> Restock · <b>[Space]</b> Pause/Speed · <b>[P]</b> Profit Sheet</div>
+        <div class="title-buttons">
+          <button id="btn-start-game" class="primary-cta">⚓ OPEN HARBOR PLAZA (NEW RUN)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay 2: Customer & Staff Deep Inspector Modal -->
+    <div id="crew-modal" class="modal-backdrop hidden">
+      <div class="report-card">
+        <div class="report-top">
+          <h2>👥 HARBOR CREW, GUESTS &amp; RISK FORECAST</h2>
+          <button id="btn-close-crew" class="close-btn">✕ Back to Pier</button>
+        </div>
+        <div id="crew-modal-body" class="crew-modal-grid"></div>
+      </div>
+    </div>
+
+    <!-- Overlay 3: Monthly Profit & Compounding Charter Screen -->
+    <div id="profit-modal" class="modal-backdrop hidden">
+      <div class="report-card">
+        <div class="report-top">
+          <h2 id="profit-modal-title">📊 MONTH 1 PROFIT &amp; LEDGER AUDIT</h2>
+          <button id="btn-close-profit" class="close-btn">Continue Run ▶</button>
+        </div>
+        <div id="profit-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
